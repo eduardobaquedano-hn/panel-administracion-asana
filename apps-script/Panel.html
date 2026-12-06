@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090e17;
+      --surface: #101824;
+      --surface-raised: #152030;
+      --line: #263347;
+      --text: #edf3ff;
+      --muted: #94a4bc;
+      --blue: #74b3ff;
+      --green: #64deb3;
+      --amber: #ffc282;
+      --red: #ff8e9a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: radial-gradient(ellipse at 40% 0%, #13243c 0%, transparent 55%), var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, select, a { -webkit-tap-highlight-color: transparent; }
+    button, select { font: inherit; }
+    button, a { touch-action: manipulation; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid #b2d9ff;
+      outline-offset: 4px;
+    }
+    button:disabled { cursor: default; opacity: .4; transform: none !important; box-shadow: none !important; }
+    button:disabled .action-arrow { opacity: .3; }
+    h1, h2, p { margin: 0; }
+    main { max-width: 1460px; margin: auto; padding: 32px 36px 48px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 26px; }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand-mark {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #2a415e, #152133);
+      border: 1px solid #455d7b;
+      border-radius: 15px;
+      box-shadow: inset 0 1px 0 #6885a050, 0 8px 24px #0004;
+      color: #c2e5ff;
+      font-size: 23px;
+      font-weight: 800;
+    }
+    .eyebrow { color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+    h1 { font-size: clamp(25px, 2.5vw, 35px); letter-spacing: -1.1px; line-height: 1.15; font-weight: 750; }
+    .top-actions { display: flex; align-items: center; gap: 20px; }
+    .account { text-align: right; }
+    #target { font-size: 12px; color: #c3d0e4; overflow-wrap: anywhere; }
+    .utility-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 46px;
+      padding: 12px 18px;
+      border: 1px solid #425674;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #25364d, #1b283c);
+      box-shadow: inset 0 1px 0 #ffffff12, 0 3px 0 #060c15, 0 7px 16px #0003;
+      color: #eef5ff;
+      font-size: 12px;
+      font-weight: 650;
+      transition: transform .18s, border-color .18s;
+      white-space: nowrap;
+    }
+    .utility-button:hover { border-color: #7594bc; transform: translateY(-1px); }
+    .utility-button:active { transform: translateY(1px); }
+    .connection-bar {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 15px 20px;
+      margin-bottom: 18px;
+      background: #101c29d9;
+      border: 1px solid #294154;
+      border-radius: 13px;
+    }
+    .connection-light { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: #6f7b90; }
+    .connection-bar[data-mode="active"] .connection-light {
+      background: var(--green);
+      box-shadow: 0 0 0 5px #64deb310, 0 0 18px #64deb370;
+      animation: glow 2.8s ease-in-out infinite;
+    }
+    .connection-bar[data-mode="checking"] .connection-light { background: var(--blue); animation: glow 1s infinite; }
+    .connection-bar[data-mode="error"] .connection-light { background: var(--red); box-shadow: 0 0 16px #ff8e9a40; }
+    #connectionState { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 650; white-space: nowrap; }
+    .connection-bar[data-mode="active"] #connectionState { color: var(--green); }
+    #connection { color: var(--muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; flex: 1; }
+    .connection-bar .utility-button { min-height: 36px; padding: 7px 13px; font-size: 11px; }
+    .execution {
+      position: relative;
+      overflow: hidden;
+      padding: 26px 28px 22px;
+      background: linear-gradient(115deg, #18263b, #111b2a 65%);
+      border: 1px solid #3a506d;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px #0003, inset 0 1px 0 #ffffff0b;
+      margin-bottom: 24px;
+    }
+    .execution::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, #72aaff, #64deb3, transparent); }
+    .execution-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .execution-heading { display: flex; align-items: center; gap: 17px; min-width: 0; }
+    .status-symbol {
+      display: grid;
+      place-items: center;
+      flex: 0 0 52px;
+      height: 52px;
+      border: 1px solid #43536c;
+      border-radius: 50%;
+      color: var(--muted);
+      font-size: 24px;
+      background: #0d1626;
+    }
+    .status-symbol[data-mode="success"] { border-color: #39866e; color: var(--green); background: #13352e; box-shadow: 0 0 24px #64deb310; }
+    .status-symbol[data-mode="warning"] { border-color: #976c39; color: var(--amber); background: #302719; }
+    .status-symbol[data-mode="error"] { border-color: #9c4d5b; color: var(--red); background: #361f2a; }
+    .status-symbol[data-mode="running"] { border: 3px solid #2a4266; border-top-color: #86bdff; color: var(--blue); animation: spin 1.2s linear infinite; }
+    .execution h2 { color: var(--muted); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600; margin-bottom: 7px; }
+    #executionTitle { font-size: clamp(18px, 1.7vw, 24px); letter-spacing: -.5px; font-weight: 650; line-height: 1.3; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid #41516b;
+      background: #233047;
+      color: #bbc8dc;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .badge[data-tone="success"] { color: #82e6bf; background: #15382f; border-color: #2b6956; }
+    .badge[data-tone="running"] { color: #a0c9ff; background: #1b3457; border-color: #3c6094; }
+    .badge[data-tone="warning"] { color: #ffcf90; background: #3b2c1b; border-color: #775934; }
+    .badge[data-tone="error"] { color: #ffa0ab; background: #3d222c; border-color: #7a3e4b; }
+    .badge[data-tone="running"] .badge-dot { animation: glow 1.4s infinite; }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    #detail { color: #a7b8ce; font-size: 12px; line-height: 1.6; margin: 18px 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .progress-meta { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 9px; font-size: 11px; }
+    #phase { color: #bed0e7; }
+    #percent { color: #8ac1ff; font-family: 'Space Mono', monospace; }
+    .progress-track { height: 12px; border: 1px solid #304661; border-radius: 10px; background: #080f1d; padding: 2px; overflow: hidden; box-shadow: inset 0 2px 5px #0007; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 8px; background: linear-gradient(90deg, #3975d2, #8ccaff); box-shadow: 0 0 14px #6aacff40; transition: width .5s ease; }
+    .progress-track[data-mode="running"] .progress-fill { background-size: 22px 22px; background-image: repeating-linear-gradient(120deg, #4d91ea, #4d91ea 9px, #76b7ff 9px, #76b7ff 16px); animation: flow 1.5s linear infinite; }
+    .progress-track[data-mode="indeterminate"] .progress-fill { width: 30% !important; animation: travel 1.8s ease-in-out infinite; }
+    .progress-track[data-mode="success"] .progress-fill { background: linear-gradient(90deg, #2f9b7c, #83ebbf); box-shadow: 0 0 15px #64deb330; }
+    .progress-track[data-mode="warning"] .progress-fill { background: linear-gradient(90deg, #bd7a35, #ffd399); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 20px; padding-top: 18px; border-top: 1px solid #2b3c53; gap: 14px; }
+    .metric { display: flex; flex-direction: column; gap: 5px; padding-left: 18px; border-left: 1px solid #2b3c53; }
+    .metric:first-child { border-left: 0; padding-left: 0; }
+    .metric-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+    .metric-value { font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 700; color: #dce9ff; }
+    .metric-value[data-tone="success"] { color: var(--green); }
+    .metric-value[data-tone="warning"] { color: var(--amber); }
+    .metric-value[data-tone="error"] { color: var(--red); }
+    #error { padding: 13px 15px; border: 1px solid #78414e; background: #381f2c; color: #ffbdc5; font-size: 12px; border-radius: 10px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 18px; }
+    .execution-footer { margin-top: 16px; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+    #executionTime { color: #8194ae; font-size: 10px; }
+    #resume { border-color: #80603a; background: linear-gradient(180deg, #62451f, #49341c); color: #ffe1b5; }
+    .action-grid { display: grid; grid-template-columns: 1.14fr 1fr 1.08fr; gap: 18px; align-items: start; }
+    .action-card { border: 1px solid var(--line); background: linear-gradient(180deg, #141e2d, #101823); border-radius: 17px; padding: 23px; box-shadow: 0 10px 30px #0002; }
+    .section-title { display: flex; align-items: center; gap: 11px; padding-bottom: 21px; margin-bottom: 19px; border-bottom: 1px solid #293449; }
+    .section-title h2 { font-size: 16px; font-weight: 650; letter-spacing: -.25px; }
+    .section-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; font-size: 18px; border: 1px solid #3d5f8e; background: #1c3351; color: #9fc7ff; }
+    .assignments .section-icon { border-color: #327663; background: #173b34; color: #82e3bd; }
+    .governance .section-icon { border-color: #8c6133; background: #3b2d1d; color: #ffcf97; }
+    .actions { display: grid; gap: 12px; }
+    .action-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border: 1px solid #4777bc;
+      border-radius: 10px;
+      color: #f0f6ff;
+      background: linear-gradient(180deg, #285b9f, #1d4378);
+      box-shadow: inset 0 1px 0 #9cc9ff25, 0 3px 0 #0b1c35, 0 6px 12px #0003;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      transition: transform .16s, filter .16s, border-color .16s;
+    }
+    .action-button:hover { filter: brightness(1.17); transform: translateY(-2px); border-color: #82b9ff; }
+    .action-button:active { transform: translateY(1px); }
+    .action-glyph { width: 24px; height: 24px; display: grid; place-items: center; flex: 0 0 24px; color: #c5dfff; background: #9ec8ff15; border-radius: 6px; font-size: 15px; }
+    .action-label { flex: 1; }
+    .action-arrow { font-size: 16px; opacity: .7; font-weight: 400; }
+    .assignments .action-button { border-color: #34866d; background: linear-gradient(180deg, #216e59, #174f40); box-shadow: inset 0 1px 0 #b1ffda20, 0 3px 0 #092b23, 0 6px 12px #0003; }
+    .assignments .action-button:hover { border-color: #77e0b8; }
+    .assignments .action-glyph { color: #bcf6dd; background: #9bffcc12; }
+    .governance .action-button { border-color: #ae7b3f; background: linear-gradient(180deg, #986329, #75491f); box-shadow: inset 0 1px 0 #ffdeb630, 0 3px 0 #3c2510, 0 6px 12px #0003; }
+    .governance .action-button:hover { border-color: #ffd095; }
+    .governance .action-glyph { color: #ffe0b5; background: #ffddaa15; }
+    label { display: block; font-size: 10px; color: #9aacc4; margin-bottom: 7px; font-weight: 500; }
+    select { width: 100%; min-height: 40px; padding: 10px 11px; border: 1px solid #3c4d65; border-radius: 9px; background: #0c1421; color: #dce7f7; font-size: 11px; cursor: pointer; color-scheme: dark; }
+    select:disabled { opacity: .5; cursor: default; }
+    .query { display: grid; grid-template-columns: 1fr 108px; gap: 9px; align-items: stretch; }
+    .query .action-button { padding-right: 10px; }
+    .query .action-glyph { display: none; }
+    .query select { height: 100%; }
+    .scope-select { padding: 16px 0 5px; margin-top: 6px; border-top: 1px solid #493a2a; }
+    #roleNote, #consolidationStatus { font-size: 11px; line-height: 1.6; color: #ffcb8d; padding: 11px 12px; border: 1px solid #634b2b; border-radius: 8px; background: #302619; overflow-wrap: anywhere; }
+    .history-card { margin-top: 25px; border: 1px solid var(--line); border-radius: 17px; background: #101824; overflow: hidden; }
+    .history-heading { padding: 23px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #263347; }
+    .history-heading h2 { font-size: 16px; font-weight: 650; letter-spacing: -.2px; }
+    .history-heading span { color: var(--muted); font-size: 11px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
+    th { padding: 13px 25px; color: #8295b0; font-size: 9px; letter-spacing: .8px; text-transform: uppercase; font-weight: 600; background: #0e1622; white-space: nowrap; }
+    td { padding: 16px 25px; color: #bdcce1; border-top: 1px solid #202d40; line-height: 1.5; }
+    tbody tr:hover { background: #172337; }
+    .date-day { display: block; color: #b1c0d5; }
+    .date-time { font-family: 'Space Mono', monospace; font-size: 10px; color: #7e91ad; }
+    .numeric { font-family: 'Space Mono', monospace; text-align: right; }
+    .numeric[data-tone="warning"] { color: var(--amber); }
+    .numeric[data-tone="error"] { color: var(--red); }
+    #historyEmpty { padding: 34px 25px; color: #8d9fb9; font-size: 13px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    [hidden] { display: none !important; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes glow { 50% { opacity: .5; } }
+    @keyframes flow { to { background-position: 22px 0; } }
+    @keyframes travel { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(230%); } }
+    @media(max-width: 1160px) {
+      main { padding: 25px 24px 40px; }
+      .action-grid { grid-template-columns: 1fr 1fr; }
+      .queries { grid-row: span 2; }
+      .account { max-width: 230px; }
+      .action-card { padding: 22px; }
+    }
+    @media(max-width: 740px) {
+      main { padding: 20px 16px 32px; }
+      .topbar { align-items: flex-start; gap: 18px; flex-direction: column; }
+      .top-actions { width: 100%; justify-content: space-between; gap: 12px; }
+      .account { text-align: left; max-width: none; }
+      #target { font-size: 10px; }
+      .brand { gap: 11px; }
+      .brand-mark { width: 42px; height: 42px; border-radius: 12px; font-size: 19px; }
+      h1 { font-size: 23px; }
+      .eyebrow { font-size: 9px; letter-spacing: 1px; }
+      .top-actions .utility-button { padding: 10px 12px; min-height: 42px; font-size: 10px; gap: 7px; }
+      .connection-bar { flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
+      #connection { flex: 1 1 100%; order: 4; font-size: 10px; }
+      .connection-bar .utility-button { margin-left: auto; }
+      .execution { padding: 22px 19px 18px; }
+      .execution-top { align-items: flex-start; gap: 10px; }
+      .execution-heading { gap: 12px; }
+      .status-symbol { flex-basis: 40px; height: 40px; font-size: 20px; }
+      #executionTitle { font-size: 17px; }
+      .badge { font-size: 10px; padding: 6px 8px; }
+      .metrics { gap: 9px; }
+      .metric { padding-left: 10px; }
+      .metric-value { font-size: 17px; }
+      .metric-label { font-size: 8px; letter-spacing: .5px; }
+      .action-grid { grid-template-columns: 1fr; }
+      .queries { grid-row: auto; }
+      .history-heading { padding: 20px; }
+      th, td { padding-left: 18px; padding-right: 18px; }
+      table { min-width: 760px; }
+    }
+    @media(max-width: 420px) {
+      .topbar { flex-direction: column; }
+      .top-actions { width: 100%; flex-direction: column; align-items: stretch; }
+      #sheet { width: 100%; }
+      .execution-top { flex-direction: column; }
+      #state { margin-left: 52px; }
+      .metric-value { font-size: 15px; }
+      .execution-footer { align-items: flex-start; flex-direction: column; }
+    }
+    @media(prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">M</div>
+      <div><p class="eyebrow" id="workspace">Demo</p><h1>Administración Asana</h1></div>
+    </div>
+    <div class="top-actions">
+      <div class="account"><p class="eyebrow">Cuenta administradora</p><p id="target">Cuenta configurada</p></div>
+      <a class="utility-button" id="sheet" href="#" hidden target="_blank" rel="noopener"><span>Abrir hoja de resultados</span><span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <section class="connection-bar" id="connectionBar" data-mode="checking" aria-label="Conexión de Asana">
+    <span class="connection-light" aria-hidden="true"></span>
+    <span id="connectionState">Comprobando Asana</span>
+    <p id="connection"></p>
+    <button class="utility-button" id="test" disabled>Verificar conexión <span aria-hidden="true">↻</span></button>
+  </section>
+
+  <section class="execution" aria-labelledby="executionHeading">
+    <div class="execution-top">
+      <div class="execution-heading">
+        <div class="status-symbol" id="statusSymbol" data-mode="idle" aria-hidden="true">·</div>
+        <div><h2 id="executionHeading">Estado de ejecución</h2><p id="executionTitle">Cargando panel</p></div>
+      </div>
+      <span class="badge" id="state" data-tone="idle">Conectando</span>
+    </div>
+    <p id="detail" aria-live="polite">Comprobando acceso.</p>
+    <div class="progress-meta"><span id="phase">Preparación</span><span id="percent">—</span></div>
+    <progress class="sr-only" id="progress" max="100" value="0" aria-label="Progreso de ejecución"></progress>
+    <div class="progress-track" id="progressTrack" data-mode="idle" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="metrics">
+      <div class="metric"><span class="metric-label">Procesados</span><span class="metric-value" id="processed">—</span></div>
+      <div class="metric"><span class="metric-label">Conformes</span><span class="metric-value" id="conforming">—</span></div>
+      <div class="metric"><span class="metric-label">Pendientes</span><span class="metric-value" id="pending">—</span></div>
+      <div class="metric"><span class="metric-label">Errores</span><span class="metric-value" id="errors">—</span></div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div class="execution-footer"><span id="executionTime"></span><button class="utility-button" id="resume" hidden>Continuar trabajo <span aria-hidden="true">→</span></button></div>
+  </section>
+
+  <div class="action-grid">
+    <section class="action-card queries" aria-labelledby="queriesHeading">
+      <div class="section-title"><span class="section-icon" aria-hidden="true">⌕</span><h2 id="queriesHeading">Consultas</h2></div>
+      <div class="actions">
+        <button class="action-button" data-action="equipos"><span class="action-glyph" aria-hidden="true">⌕</span><span class="action-label">Consultar equipos</span><span class="action-arrow" aria-hidden="true">↗</span></button>
+        <div class="query">
+          <button class="action-button" data-action="proyectos"><span class="action-label">Consultar proyectos</span><span class="action-arrow" aria-hidden="true">↗</span></button>
+          <div><label class="sr-only" for="projectFilter">Filtro de proyectos</label><select id="projectFilter"><option value="vigentes">Vigentes</option><option value="archivados">Archivados</option><option value="todos">Todos</option></select></div>
+        </div>
+        <button class="action-button" data-action="portafolios"><span class="action-glyph" aria-hidden="true">⌕</span><span class="action-label">Consultar portafolios</span><span class="action-arrow" aria-hidden="true">↗</span></button>
+        <div class="query">
+          <button class="action-button" data-action="usuarios"><span class="action-label">Consultar usuarios</span><span class="action-arrow" aria-hidden="true">↗</span></button>
+          <div><label class="sr-only" for="userFilter">Filtro de usuarios</label><select id="userFilter"><option value="activos">Activos</option><option value="inactivos">Inactivos</option><option value="todos">Todos</option></select></div>
+        </div>
+        <button class="action-button" data-action="pendientes"><span class="action-glyph" aria-hidden="true">⌕</span><span class="action-label">Consultar pendientes de administración</span><span class="action-arrow" aria-hidden="true">↗</span></button>
+        <button class="action-button" data-action="cambios"><span class="action-glyph" aria-hidden="true">⌕</span><span class="action-label">Consultar cambios desde la última consulta</span><span class="action-arrow" aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+
+    <section class="action-card assignments" aria-labelledby="assignmentsHeading">
+      <div class="section-title"><span class="section-icon" aria-hidden="true">+</span><h2 id="assignmentsHeading">Asignaciones</h2></div>
+      <div class="actions">
+        <button class="action-button" data-action="adminProyectos"><span class="action-glyph" aria-hidden="true">+</span><span class="action-label">Asignar administrador en proyectos</span><span class="action-arrow" aria-hidden="true">→</span></button>
+        <button class="action-button" data-action="adminPortafolios"><span class="action-glyph" aria-hidden="true">+</span><span class="action-label">Asignar administrador en portafolios</span><span class="action-arrow" aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="action-card governance" aria-labelledby="governanceHeading">
+      <div class="section-title"><span class="section-icon" aria-hidden="true">⇄</span><h2 id="governanceHeading">Gobierno y control</h2></div>
+      <div class="actions">
+        <button class="action-button" data-action="consolidarControl"><span class="action-glyph" aria-hidden="true">⊞</span><span class="action-label">Consolidar proyectos en Control Demo</span><span class="action-arrow" aria-hidden="true">→</span></button>
+        <p id="consolidationStatus" hidden></p>
+        <div class="scope-select"><label for="roleScope">Aplicar conversión a</label><select id="roleScope"><option value="proyectos">Proyectos</option><option value="portafolios">Portafolios</option><option value="equipos">Equipos — gestión manual</option></select></div>
+        <button class="action-button" data-action="normalizarAdmins"><span class="action-glyph" aria-hidden="true">⇄</span><span class="action-label">Convertir otros administradores en editores</span><span class="action-arrow" aria-hidden="true">→</span></button>
+        <p id="roleNote" role="status" hidden></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="history-card" aria-labelledby="historyHeading">
+    <div class="history-heading"><h2 id="historyHeading">Historial de ejecución</h2><span>Últimas 8</span></div>
+    <p id="historyEmpty">Todavía no hay ejecuciones.</p>
+    <div class="table-scroll"><table id="historyTable" hidden>
+      <thead><tr><th>Inicio</th><th>Acción</th><th>Filtro</th><th>Estado</th><th class="numeric">Total</th><th class="numeric">Pendientes</th><th class="numeric">Errores</th></tr></thead>
+      <tbody id="history"></tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const buttons = Array.from(document.querySelectorAll('[data-action]'));
+  const names = {
+    equipos: 'Consultar equipos', proyectos: 'Consultar proyectos', portafolios: 'Consultar portafolios',
+    usuarios: 'Consultar usuarios', adminProyectos: 'Asignar administrador en proyectos',
+    adminPortafolios: 'Asignar administrador en portafolios', pendientes: 'Consultar pendientes',
+    cambios: 'Consultar cambios', consolidarControl: 'Consolidar en Control Demo',
+    normalizarAdmins: 'Convertir administradores en editores'
+  };
+  const phases = {
+    preparar: 'Preparando consulta', inventario: 'Consultando inventario', roles: 'Revisando permisos',
+    publicar: 'Guardando resultados', prepararCarga: 'Comprobando capacidad', cargar: 'Consolidando proyectos',
+    verificarCarga: 'Verificación final'
+  };
+  let current = null;
+  let data = null;
+  let running = false;
+  let ready = false;
+  let checking = false;
+  let pendingAction = '';
+  let runtimeError = '';
+  let connectionMode = 'checking';
+  let checkedConnection = null;
+  let historyKey = '';
+
+  function rpc(method, ...args) {
+    return new Promise((resolve, reject) => {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[method](...args);
+    });
+  }
+
+  function formatDate(value, options) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return '—';
+    return date.toLocaleString('es-HN', Object.assign({ timeZone: 'America/Tegucigalpa' }, options));
+  }
+
+  function jobStatus(job) {
+    if (!job) return { label: 'Listo', tone: 'idle', icon: '·' };
+    if (job.status === 'finalizado') return Number(job.errors) > 0 ?
+      { label: 'Con incidencias', tone: 'warning', icon: '!' } :
+      { label: 'Finalizado', tone: 'success', icon: '✓' };
+    if (job.status === 'pausado') return { label: 'Pausado', tone: 'warning', icon: 'Ⅱ' };
+    if (['error', 'fallido'].includes(job.status)) return { label: 'Error', tone: 'error', icon: '!' };
+    if (job.status === 'activo') return { label: 'En proceso', tone: 'running', icon: '' };
+    return { label: job.status || 'Pendiente', tone: 'idle', icon: '·' };
+  }
+
+  function badge(element, status) {
+    element.dataset.tone = status.tone;
+    element.replaceChildren();
+    const icon = document.createElement('span');
+    if (status.tone === 'running') icon.className = 'badge-dot';
+    else icon.textContent = status.icon;
+    icon.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('span');
+    text.textContent = status.label;
+    element.appendChild(icon);
+    element.appendChild(text);
+  }
+
+  function controls() {
+    const unfinished = current && current.status !== 'finalizado';
+    const busy = running || checking;
+    buttons.forEach(button => {
+      button.disabled = !ready || busy || unfinished ||
+        (button.dataset.action === 'consolidarControl' && Boolean(data && data.consolidationCompleted)) ||
+        (button.dataset.action === 'normalizarAdmins' && $('roleScope').value === 'equipos');
+    });
+    for (const id of ['projectFilter', 'userFilter', 'roleScope']) $(id).disabled = !ready || busy || unfinished;
+    $('test').disabled = !ready || busy || unfinished;
+    $('resume').hidden = !unfinished || busy;
+  }
+
+  function renderConnection() {
+    $('connectionBar').dataset.mode = connectionMode;
+    const states = { active: '✓ Asana conectada', checking: 'Comprobando Asana', error: 'Revisar conexión', idle: 'Conexión sin verificar' };
+    $('connectionState').textContent = states[connectionMode];
+    const connection = checkedConnection || (data && data.connection);
+    $('connection').textContent = connection ? connection.actor + ' · ' + connection.domain +
+      ' · Verificada ' + formatDate(connection.checked, { dateStyle: 'short', timeStyle: 'medium' }) : '';
+    $('test').textContent = checking ? 'Verificando…' : 'Verificar conexión ↻';
+  }
+
+  function renderProgress(status) {
+    const complete = !pendingAction && current && current.status === 'finalizado';
+    const determinate = !pendingAction && current && (complete || ['roles', 'cargar', 'publicar'].includes(current.phase));
+    const ratio = pendingAction ? 0 : complete ? 100 : (current && current.total ? Math.min(100, Math.round(current.done / current.total * 100)) : 0);
+    let mode = status.tone;
+    if (running && !determinate) mode = 'indeterminate';
+    $('progressTrack').dataset.mode = mode;
+    $('progressFill').style.width = ratio + '%';
+    if (running && !determinate) {
+      $('progress').removeAttribute('value');
+      $('percent').textContent = 'En curso';
+    } else {
+      $('progress').max = 100;
+      $('progress').value = ratio;
+      $('percent').textContent = current ? ratio + '%' : '—';
+    }
+    $('phase').textContent = pendingAction ? 'Iniciando operación' : complete ? 'Recorrido finalizado' :
+      (current ? phases[current.phase] || 'En espera' : 'En espera');
+  }
+
+  function renderExecution() {
+    let status = jobStatus(current);
+    if (running && pendingAction) status = { label: 'Iniciando', tone: 'running', icon: '' };
+    else if (current && current.status === 'activo' && !running) status = { label: 'Pendiente de continuar', tone: 'warning', icon: 'Ⅱ' };
+    if (runtimeError) status = { label: 'Requiere revisión', tone: 'error', icon: '!' };
+    badge($('state'), status);
+    $('statusSymbol').dataset.mode = status.tone;
+    $('statusSymbol').textContent = status.icon;
+    $('executionTitle').textContent = pendingAction ? names[pendingAction] :
+      (current ? names[current.accion] || current.accion : 'Listo para operar');
+    $('detail').textContent = pendingAction ? 'Preparando la operación.' : (current ? current.message : 'Elegí una acción.');
+    const issue = runtimeError || (current && current.lastError) || '';
+    const retryAt = current && current.retryAt && current.retryAt > Date.now() ?
+      '\nDisponible desde las ' + formatDate(current.retryAt, { timeStyle: 'medium' }) : '';
+    $('error').hidden = !issue && !retryAt;
+    $('error').textContent = issue + retryAt;
+    const displayedJob = pendingAction ? null : current;
+    $('processed').textContent = displayedJob ? Number(displayedJob.done || 0).toLocaleString('es-HN') + ' / ' + Number(displayedJob.total || 0).toLocaleString('es-HN') : '—';
+    for (const [id, field, tone] of [['conforming', 'ok', 'success'], ['pending', 'pending', 'warning'], ['errors', 'errors', 'error']]) {
+      const value = displayedJob ? Number(displayedJob[field] || 0) : 0;
+      $(id).textContent = displayedJob ? value.toLocaleString('es-HN') : '—';
+      $(id).dataset.tone = value ? tone : 'idle';
+    }
+    $('executionTime').textContent = displayedJob ?
+      (displayedJob.finished ? 'Finalizada ' : 'Iniciada ') + formatDate(displayedJob.finished || displayedJob.started, { dateStyle: 'medium', timeStyle: 'medium' }) : '';
+    renderProgress(status);
+  }
+
+  function renderHistory(rows) {
+    const key = JSON.stringify(rows);
+    if (key === historyKey) return;
+    historyKey = key;
+    $('history').replaceChildren();
+    $('historyEmpty').hidden = rows.length > 0;
+    $('historyTable').hidden = rows.length === 0;
+    for (const row of rows) {
+      const tr = document.createElement('tr');
+      const dateCell = document.createElement('td');
+      const day = document.createElement('span');
+      day.className = 'date-day';
+      day.textContent = formatDate(row[1], { dateStyle: 'short' });
+      const time = document.createElement('span');
+      time.className = 'date-time';
+      time.textContent = formatDate(row[1], { timeStyle: 'medium' });
+      dateCell.appendChild(day);
+      dateCell.appendChild(time);
+      tr.appendChild(dateCell);
+      for (const value of [names[row[3]] || row[3], row[4]]) {
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.appendChild(td);
+      }
+      const stateCell = document.createElement('td');
+      const state = document.createElement('span');
+      state.className = 'badge';
+      badge(state, jobStatus({ status: row[5], errors: row[9] }));
+      stateCell.appendChild(state);
+      tr.appendChild(stateCell);
+      for (const [index, tone] of [[6, 'idle'], [8, 'warning'], [9, 'error']]) {
+        const td = document.createElement('td');
+        td.className = 'numeric';
+        td.textContent = row[index];
+        td.dataset.tone = Number(row[index]) > 0 ? tone : 'idle';
+        tr.appendChild(td);
+      }
+      $('history').appendChild(tr);
+    }
+  }
+
+  function paint(next) {
+    data = next;
+    current = data.job;
+    $('workspace').textContent = 'Demo · ' + data.workspace;
+    $('target').textContent = data.target;
+    $('sheet').href = data.sheetUrl;
+    $('sheet').hidden = !data.sheetUrl;
+    const completed = data.consolidationCompleted;
+    $('consolidationStatus').hidden = !completed;
+    $('consolidationStatus').textContent = completed ? '✓ Carga completada · ' + completed.total + ' proyectos' : '';
+    renderHistory(data.history || []);
+    renderConnection();
+    renderExecution();
+    controls();
+  }
+
+  function fail(error) {
+    running = false;
+    pendingAction = '';
+    runtimeError = error.message || String(error);
+    if (/HTTP\s*401|token/i.test(runtimeError)) connectionMode = 'error';
+    renderExecution();
+    renderConnection();
+    controls();
+  }
+
+  async function pump(next) {
+    running = true;
+    pendingAction = '';
+    runtimeError = '';
+    paint(next);
+    try {
+      while (current && current.status !== 'finalizado') {
+        if (current.retryAt && current.retryAt > Date.now()) break;
+        next = await rpc('continuarTrabajo', current.id);
+        paint(next);
+        if (current.status === 'pausado') break;
+      }
+      running = false;
+      paint(next);
+    } catch (error) { fail(error); }
+  }
+
+  buttons.forEach(button => {
+    button.disabled = true;
+    button.addEventListener('click', async () => {
+      if (button.disabled) return;
+      running = true;
+      pendingAction = button.dataset.action;
+      runtimeError = '';
+      renderExecution();
+      controls();
+      try {
+        await pump(await rpc('iniciarTrabajo', pendingAction, {
+          proyectos: $('projectFilter').value, usuarios: $('userFilter').value,
+          alcanceRoles: $('roleScope').value
+        }));
+      } catch (error) { fail(error); }
+    });
+  });
+
+  $('resume').addEventListener('click', async () => {
+    if (running || checking) return;
+    running = true;
+    runtimeError = '';
+    controls();
+    try { await pump(await rpc('estadoPanel')); }
+    catch (error) { fail(error); }
+  });
+
+  $('roleScope').addEventListener('change', () => {
+    const manual = $('roleScope').value === 'equipos';
+    $('roleNote').hidden = !manual;
+    $('roleNote').textContent = manual ? 'Equipos · asignación manual en Asana.' : '';
+    controls();
+  });
+
+  async function checkConnection() {
+    checking = true;
+    connectionMode = 'checking';
+    renderConnection();
+    controls();
+    try {
+      const next = await rpc('probarConexion');
+      checkedConnection = next.connection;
+      connectionMode = checkedConnection ? 'active' : 'idle';
+      checking = false;
+      paint(next);
+    } catch (error) {
+      checking = false;
+      connectionMode = 'error';
+      renderConnection();
+      fail(error);
+    }
+  }
+  $('test').addEventListener('click', () => {
+    runtimeError = '';
+    return checkConnection();
+  });
+
+  async function initialize() {
+    try {
+      const next = await rpc('estadoPanel');
+      ready = true;
+      paint(next);
+      await checkConnection();
+    } catch (error) { fail(error); }
+  }
+  initialize();
+</script>
+</body>
+</html>
